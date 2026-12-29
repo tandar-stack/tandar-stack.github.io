@@ -1,14 +1,17 @@
-<!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Asau Motors — спецтехника из Китая</title>
-<style>body{font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#1a2b4c;line-height:1.6}h1{color:#0b3d91}a{color:#0b3d91}footer{margin-top:40px;font-size:14px;color:#555}</style></head>
-<body>
-<h1>Asau Motors</h1>
-<p>Asau Motors supplies special machinery from China to Kazakhstan on a turnkey basis: selection, factory inspection, delivery and customs clearance.</p>
-<p>Asau Motors — поставка спецтехники из Китая в Казахстан под ключ: подбор, проверка на заводе, доставка и растаможка.</p>
-<h2>Asau Motors Autopost</h2>
-<p>Asau Motors Autopost is an internal tool used by Asau Motors to publish its own machinery review videos to the company's official TikTok account (@asaumotors.kz), together with its YouTube, Instagram and Facebook channels. The company owner signs in with TikTok, the tool shows the connected account, and each video is published to that account with the caption, privacy level and interaction settings chosen by the owner.</p>
-<p>Contacts: Almaty, Zhandosov 318A · WhatsApp +7 771 663 73 40 · tandar@asaumotors.com</p>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Asau Motors Autopost</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#1a2b4c;line-height:1.5}h1{color:#0b3d91}
+.btn{display:inline-flex;align-items:center;gap:10px;background:#000;color:#fff;border:0;border-radius:6px;padding:12px 22px;font-size:16px;cursor:pointer;text-decoration:none}
+.btn:disabled{background:#999;cursor:not-allowed}.card{border:1px solid #dde3f0;border-radius:10px;padding:18px;margin:16px 0}
+label{display:block;margin:10px 0 4px;font-weight:bold}select,textarea{width:100%;padding:8px;font-size:15px;border:1px solid #bbb;border-radius:6px}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}.muted{color:#666;font-size:13px}.acct{display:flex;align-items:center;gap:12px}
+.acct img{width:56px;height:56px;border-radius:50%}#status{font-weight:bold;margin-top:12px}</style></head><body>
+<h1>Asau Motors Autopost</h1>
+<p>Asau Motors supplies special machinery from China to Kazakhstan (Almaty, Zhandosov 318A). This tool publishes the company's own machinery videos to the company TikTok account.</p>
+<div class="card"><h2>Connect TikTok</h2><p>Sign in with the company TikTok account to publish videos.</p>
+<a class="btn" id="login" href="#">Continue with TikTok</a></div>
 <p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
-<footer>© 2026 Asau Motors</footer>
-</body></html>
+<script>
+const KEYS={sandbox:"sbawbn1ccclvddqn7h",prod:"awx0eg5vgxgz9rj6"};
+const env=new URLSearchParams(location.search).get("env")==="prod"?"prod":"sandbox";
+const p=new URLSearchParams({client_key:KEYS[env],scope:"user.info.basic,video.publish,video.upload",response_type:"code",redirect_uri:"https://tandar-stack.github.io/callback.html",state:env});
+document.getElementById("login").href="https://www.tiktok.com/v2/auth/authorize/?"+p.toString();
+</script></body></html>

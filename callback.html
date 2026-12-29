@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Asau Motors Autopost — Post to TikTok</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#1a2b4c;line-height:1.5}h1{color:#0b3d91}
+.btn{display:inline-flex;align-items:center;gap:10px;background:#000;color:#fff;border:0;border-radius:6px;padding:12px 22px;font-size:16px;cursor:pointer;text-decoration:none}
+.btn:disabled{background:#999;cursor:not-allowed}.card{border:1px solid #dde3f0;border-radius:10px;padding:18px;margin:16px 0}
+label{display:block;margin:10px 0 4px;font-weight:bold}select,textarea{width:100%;padding:8px;font-size:15px;border:1px solid #bbb;border-radius:6px}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}.muted{color:#666;font-size:13px}.acct{display:flex;align-items:center;gap:12px}
+.acct img{width:56px;height:56px;border-radius:50%}#status{font-weight:bold;margin-top:12px}</style></head><body>
+<h1>Asau Motors Autopost</h1>
+<div id="loading">Connecting your TikTok account…</div>
+<div id="app" style="display:none">
+<div class="card acct"><img id="avatar" alt=""><div><div class="muted">Posting to TikTok account</div><div id="nick" style="font-size:18px;font-weight:bold"></div><div id="uname" class="muted"></div></div></div>
+<div class="card">
+<label>Video</label>
+<select id="video"><option value="1SIYVY_qkimt80ciVxbjSgCHO0snZu7Ek">Zoomlion ZE870GK — 91 t hydraulic breaker (teaser)</option><option value="145QU7IYZ-ALqXn37z9g_T1FKimNP3Ta2">All-terrain forklift with crane</option></select>
+<div style="margin-top:10px"><iframe id="preview" width="270" height="480" style="border:0;border-radius:8px" allow="autoplay"></iframe></div>
+<label for="caption">Caption</label><textarea id="caption" rows="5" maxlength="2200"></textarea>
+<label for="privacy">Who can view this video</label><select id="privacy"><option value="" selected disabled>Select privacy level</option></select>
+<label>Allow users to</label>
+<div class="row"><input type="checkbox" id="c"><span>Comment</span></div>
+<div class="row"><input type="checkbox" id="d"><span>Duet</span></div>
+<div class="row"><input type="checkbox" id="s"><span>Stitch</span></div>
+<label>Content disclosure</label>
+<div class="row"><input type="checkbox" id="disc"><span>Disclose video content (promotes a brand, product or service)</span></div>
+<div class="row" id="brandrow" style="display:none;margin-left:24px"><input type="checkbox" id="brand"><span>Your brand — you are promoting yourself or your own business. The video will be labeled "Promotional content".</span></div>
+<p class="muted">By posting, you agree to TikTok's <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">Music Usage Confirmation</a>.</p>
+<button class="btn" id="post" disabled>Post to TikTok</button>
+<div id="status"></div>
+<p class="muted">After publishing, it may take a few minutes for the video to be processed and appear on your TikTok profile.</p>
+</div></div>
+<script>
+const OAUTH="https://hook.eu1.make.com/u0dmjt5tzg9fqdbg2c157uhxig33dvhj", PUB="https://hook.eu1.make.com/4n7hh9irlegp4lys4usm6rx15lq2apms";
+const KEYS={sandbox:"sbawbn1ccclvddqn7h",prod:"awx0eg5vgxgz9rj6"};
+const LABEL={PUBLIC_TO_EVERYONE:"Everyone",MUTUAL_FOLLOW_FRIENDS:"Friends",FOLLOWER_OF_CREATOR:"Followers",SELF_ONLY:"Only me"};
+const q=new URLSearchParams(location.search); let env=q.get("state")==="prod"?"prod":"sandbox";
+const $=id=>document.getElementById(id);
+function prev(){ $("preview").src="https://drive.google.com/file/d/"+$("video").value+"/preview"; $("caption").value=$("video").selectedIndex==0?"Видели такой молот? 91 тонна против камня 💥 Zoomlion ZE870GK в карьере. Asau Motors — спецтехника из Китая под ключ. WhatsApp +7 771 663 73 40 #Zoomlion #экскаватор #спецтехника #AsauMotors":"Погрузчик-вездеход с краном — вилы и стрела в одной машине. Asau Motors — спецтехника из Китая под ключ. WhatsApp +7 771 663 73 40 #погрузчик #спецтехника #AsauMotors"; }
+$("video").onchange=prev; prev();
+function check(){ const ok=$("privacy").value && (!$("disc").checked || $("brand").checked); $("post").disabled=!ok; }
+$("privacy").onchange=check; $("brand").onchange=check;
+$("disc").onchange=()=>{ $("brandrow").style.display=$("disc").checked?"flex":"none"; check(); };
+async function start(){
+  const code=q.get("code"); if(!code){ $("loading").textContent="No authorization code. Please start from the home page."; return; }
+  try{
+    const r=await fetch(OAUTH+"?"+new URLSearchParams({code,ck:KEYS[env],env})); const j=await r.json();
+    $("nick").textContent=j.display_name||j.username; $("uname").textContent=j.username?"@"+j.username:""; if(j.avatar_url) $("avatar").src=j.avatar_url;
+    (j.privacy||"").split(",").filter(Boolean).forEach(v=>{ const o=document.createElement("option"); o.value=v; o.textContent=LABEL[v]||v; $("privacy").appendChild(o); });
+    if(j.comment_disabled){$("c").disabled=true} if(j.duet_disabled){$("d").disabled=true} if(j.stitch_disabled){$("s").disabled=true}
+    history.replaceState(null,"","callback.html?state="+env);
+    $("loading").style.display="none"; $("app").style.display="block";
+  }catch(e){ $("loading").textContent="Could not connect TikTok account: "+e; }
+}
+$("post").onclick=async()=>{
+  $("post").disabled=true; $("status").textContent="Uploading video to TikTok…";
+  try{
+    const r=await fetch(PUB+"?"+new URLSearchParams({env,file:$("video").value,caption:$("caption").value,privacy:$("privacy").value,dc:!$("c").checked,dd:!$("d").checked,ds:!$("s").checked,brand:$("brand").checked}));
+    const j=await r.json();
+    $("status").textContent=j.publish_id?("Sent to TikTok ✔ Status: "+(j.status||"PROCESSING")+" (publish_id "+j.publish_id+")"):("Error: "+(j.init_error||"unknown"));
+  }catch(e){ $("status").textContent="Error: "+e; }
+};
+start();
+</script></body></html>
